@@ -1,170 +1,334 @@
 # BCC Canteen
 
-### ⚠️⚠️⚠️
+BCC Canteen is a role-based digital canteen ordering backend that supports user ordering, payment management, owner operations, and admin oversight, with read-only AI insights for feedback analysis.
 
-```
-Submissions from 2025 students will have much higher priority than submissions from 2024, SAP, or higher students.
-Please take note of this before planning to attempt this freepass challenge.
-```
+## 1. Project Title and Overview
 
-## 💌 Invitation Letter
+**Problem statement:** traditional canteen ordering is fragmented and lacks real-time visibility for customers and owners.
 
-As campus life continues to evolve, the need for a fast, transparent, and efficient canteen service becomes increasingly important. We recognize that both customers and canteen operators require a system that simplifies food ordering, payment processing, menu management, and administrative control.
+**System goals:**
 
-To address this need, we introduce BCC Canteen, a digital platform designed to transform how campus canteens operate. This system aims to provide a seamless food ordering and payment experience for users, efficient menu and order management for canteen owners, and centralized supervision for administrators.
+- Digital canteen ordering
+- Payment management
+- Role-based management
+- AI insights support
 
-## **⭐** Minimum Viable Product (MVP)
+## 2. Key Features
 
-As the initial development phase of BCC Canteen, the system must support the following minimum features:
-- New users can register an account ✔️
-- Users can log in to the system ✔️
-- Users can edit their profile information ✔️
-- Users can view available canteens and food menus ✔️
-- Users can place food orders (only if stock is available) ✔️
-- Users can make payments for their orders ✔️
-- Users can view order status of their orders ✔️
-- Users can leave feedback or reviews for completed orders ✔️
-- Canteen owners can create, update, and delete food menus including stock ✔️
-- Canteen owners can view incoming orders ✔️
-- Canteen owners can view payment status of orders (e.g., Unpaid, Paid) ✔️
-- Canteen owners can update order status (e.g., Waiting, Cooking, Ready, Completed) ✔️
-- Canteen owners can remove inappropriate user feedback ✔️
-- Admin can add new canteen owner accounts ✔️
-- Admin can edit canteen owner accounts ✔️
-- Admin can remove user or canteen owner accounts ✔️
+### User Features
 
-## **🌎** Service Implementation
+- Account registration
+- Login & profile management
+- Browse canteens and menus
+- Order placement with stock validation
+- Cash & Cashless QRIS payment
+- Order tracking
+- Feedback submission
+- AI recommendation explanation
 
-```
-GIVEN => I am a new user
-WHEN  => I register in the system
-THEN  => The system will store and return my registration details
+### Canteen Owner Features
 
-GIVEN => I am a user
-WHEN  => I log in to the system
-THEN  => The system will authenticate and grant access based on my credentials
+- Menu CRUD with stock management
+- Incoming order dashboard
+- Payment verification for QRIS
+- Order workflow control
+- Feedback moderation
+- AI feedback insights
 
-GIVEN => I am a user
-WHEN  => I edit my profile
-THEN  => The system will update my profile information
+### Admin Features
 
-GIVEN => I am a user
-WHEN  => I view available canteens and menus
-THEN  => The system will display all canteens and their menu details
+- Owner account lifecycle management
+- User account moderation
+- QRIS configuration per canteen
+- AI oversight analytics
 
-GIVEN => I am a user
-WHEN  => I place a food order
-THEN  => The system will check stock availability, decrease the stock, and record the order with "Unpaid" status
+## 3. Technology Stack
 
-GIVEN => I am a user
-WHEN  => I make a payment for my order
-THEN  => The system will verify the payment and update payment status to "Paid"
+- **Go**: fast, static, production-friendly runtime.
+- **Gin**: lightweight HTTP routing and middleware.
+- **PostgreSQL**: relational storage with strong consistency.
+- **sqlc**: type-safe SQL access and compile-time validation.
+- **JWT Authentication**: stateless auth with role claims.
+- **Gemini AI Integration**: read-only insights and summaries.
+- **REST API Architecture**: simple, interoperable HTTP surface.
 
-GIVEN => I am a user
-WHEN  => I view my order details
-THEN  => The system will display order information including payment status (e.g., Paid) and order status (e.g., Cooking)
+## 4. System Architecture
 
-GIVEN => I am a user
-WHEN  => I leave feedback for a completed order
-THEN  => The system will save and display my feedback
+### High-Level Architecture Description
 
-GIVEN => I am a canteen owner
-WHEN  => I create a new menu item
-THEN  => The system will store and publish the menu item
+- **Handler layer**: Gin handlers enforce RBAC and validation.
+- **Business logic**: implemented directly in handlers to keep flow explicit and transactional.
+- **Repository layer**: sqlc-generated queries provide typed DB access.
+- **Database layer**: PostgreSQL enforces constraints and consistency.
+- **AI integration**: Gemini client generates structured insights from aggregated data.
 
-GIVEN => I am a canteen owner
-WHEN  => I update a menu item
-THEN  => The system will apply and confirm the changes
+### Architecture Diagram
 
-GIVEN => I am a canteen owner
-WHEN  => I delete a menu item
-THEN  => The system will remove the menu item from the system
-
-GIVEN => I am a canteen owner
-WHEN  => I view incoming orders
-THEN  => The system will display all orders related to my canteen
-
-GIVEN => I am a canteen owner
-WHEN  => I view order payment status
-THEN  => The system will display the payment status of each order
-
-GIVEN => I am a canteen owner
-WHEN  => I update the order status (e.g., set to "Cooking")
-THEN  => The system will update the status only if the order has been paid
-
-GIVEN => I am a canteen owner
-WHEN  => I remove user feedback
-THEN  => The system will delete the feedback from the system
-
-GIVEN => I am an admin
-WHEN  => I add a new canteen owner
-THEN  => The system will create a canteen owner account
-
-GIVEN => I am an admin
-WHEN  => I edit canteen owner accounts
-THEN  => The system will update canteen owner account
-
-GIVEN => I am an admin
-WHEN  => I remove a user or canteen owner
-THEN  => The system will delete the account from the system
+```mermaid
+flowchart LR
+	Client --> API[REST API]
+	API --> Handlers[Handlers]
+	Handlers --> SQLC[sqlc Queries]
+	SQLC --> DB[(PostgreSQL)]
+	API --> AI[AI Integration]
+	AI --> Gemini[Gemini API]
 ```
 
-## **👪** Entities and Actors
+## 5. Role-Based Access Control
 
-We want to see your perspective about these problems. You can define various types of entities or actors. One thing for sure, there is no true or false statement to define the entities. As long as the results are understandable, then go for it! 🚀
+- **USER**: can order, pay, and provide feedback.
+- **OWNER**: manages menus and order workflow for owned canteens.
+- **ADMIN**: manages owners, accounts, and system-wide settings.
+- **Ownership rule**: OWNER endpoints are scoped to canteens they own; ADMIN bypasses ownership checks.
 
-## **📘** References
+## 6. Order Lifecycle
 
-You might be overwhelmed by these requirements. Don't worry, here's a list of some tools that you could use (it's not required to use all of them nor any of them):
+### CASH Order Flow
 
-1. [Example Project](https://github.com/meong1234/fintech)
-2. [Git](https://try.github.io/)
-3. [Cheatsheets](https://devhints.io/)
-4. [REST API](https://restfulapi.net/)
-5. [Insomnia REST Client](https://insomnia.rest/)
-6. [Test-Driven Development](https://www.freecodecamp.org/news/test-driven-development-what-it-is-and-what-it-is-not-41fa6bca02a2/)
-7. [Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)
-8. [GraphQL](https://graphql.org/)
-9. [gRPC](https://grpc.io/)
-10. [Docker Compose](https://docs.docker.com/compose/install/)
+WAITING → COOKING → READY → COMPLETED
 
-## **🔪** Accepted Weapons
-
-> BEFORE CHOOSING YOUR LANGUAGE, PLEASE VISIT OUR [CONVENTION](CONVENTION.md) ON THIS PROJECT
->
-> **Any code that did not follow the convention will be rejected!**
->
-> 1. Golang (preferred)
-> 2. NodeJS
-> 3. PHP
-> 4. Java
-
-You are welcome to use any libraries or frameworks, but we appreciate it if you use the popular ones. 
-
-## **🎒** Tasks
-
-```
-The implementation of this project MUST be in the form of a REST, gRPC, or GraphQL API (choose AT LEAST one type).
+```mermaid
+stateDiagram-v2
+	[*] --> WAITING
+	WAITING --> COOKING
+	COOKING --> READY
+	READY --> COMPLETED
 ```
 
-1. Fork this repository
-2. Follow the project convention
-3. Finish all service implementations
-4. Write the installation guide of your back-end service in the section below
+### CASHLESS QRIS Order Flow
 
-## **🧪** API Installation
+PAYMENT → WAITING → COOKING → READY → COMPLETED
 
-> Write how to run your service in a local or development environment here. If you use Docker to serve your DBMS or your server, you will receive bonus points for your submission.
+Verification flow:
+- User confirms payment: payment_status becomes AWAITING_VERIFICATION
+- Owner approves: payment_status becomes PAID
+- Owner rejects: payment_status becomes REJECTED and refund record created
 
-## **📞** Contact
+```mermaid
+stateDiagram-v2
+	[*] --> PAYMENT
+	PAYMENT --> WAITING: user_confirmed
+	WAITING --> COOKING
+	COOKING --> READY
+	READY --> COMPLETED
+```
 
-Have any questions? You can contact [Atha](https://www.instagram.com/mhqif/).
-## **🎁** Submission
+## 7. Payment System Design
 
-Please follow the instructions on the [Contributing guide](CONTRIBUTING.md).
+- **Static QRIS per canteen**: admin configures a QRIS URL per canteen.
+- **Manual verification**: owner approves or rejects QRIS confirmations.
+- **Refund record**: rejection creates a refund record for tracking.
+- **Idempotency handling**: duplicate confirmations are rejected.
+- **Payment status management**: UNPAID → AWAITING_VERIFICATION → PAID or REJECTED.
 
-![cheers](https:
-> This is not the only way to join us.
->
-> **But, this is the _one and only way_ to instantly pass.**
+## 8. AI Features
+
+### AI Feedback Analyzer
+
+- Sentiment detection
+- Complaint clustering
+- Action recommendations
+
+### AI Recommendation Explanation
+
+- Explains why a canteen or menu item is recommended
+
+### AI Oversight Analytics
+
+- Admin watchlist signals for risk trends
+
+Privacy guarantees:
+
+- Aggregated data only
+- No PII exposure
+- Read-only AI usage
+
+## 9. Database Design Overview
+
+Key entities:
+
+- users, canteens, menu_items
+- orders, order_items
+- payments, payment_verifications, refunds
+- feedbacks, menu_ratings
+
+Transaction safety:
+
+- Order creation and stock updates are atomic.
+- Feedback and menu ratings are recorded in a single transaction.
+
+Stock locking:
+
+- menu_items rows are locked during order creation to prevent oversell.
+
+ER diagram:
+
+```mermaid
+erDiagram
+	users ||--o{ canteens : owns
+	canteens ||--o{ menu_items : has
+	users ||--o{ orders : places
+	orders ||--o{ order_items : includes
+	orders ||--o| payments : has
+	orders ||--o| payment_verifications : has
+	orders ||--o{ refunds : creates
+	orders ||--o| feedbacks : has
+	menu_items ||--o{ menu_ratings : receives
+```
+
+## 10. API Documentation
+
+- OpenAPI: docs/openapi.yaml
+- Apidog: https://wh1ozyp0kd.apidog.io
+- Import into Swagger UI, Postman, or Apidog.
+- Authentication: Authorization: Bearer <token>
+
+## 11. Installation Guide
+
+### Requirements
+
+- Go 1.22+
+- PostgreSQL 15+
+- Git
+
+### Step-by-Step Setup
+
+1. Clone the repository
+
+```bash
+git clone <repo-url>
+cd freepass-2026
+```
+
+2. Set environment variables
+
+```bash
+cp .env.example .env
+```
+
+3. Apply migrations
+
+```bash
+psql "$env:DATABASE_URL" -f migrations/000001_init.sql
+psql "$env:DATABASE_URL" -f migrations/000002_improvements.sql
+psql "$env:DATABASE_URL" -f migrations/000002_menu_ratings.sql
+```
+
+4. Generate sqlc code
+
+```bash
+sqlc generate
+```
+
+5. Run the server
+
+```bash
+go run ./cmd/api
+```
+
+6. Test the health endpoint
+
+```bash
+curl http://localhost:8080/health
+```
+
+## 12. Environment Variables
+
+- **DATABASE_URL**: PostgreSQL connection string.
+- **JWT_SECRET**: JWT signing secret.
+- **APP_PORT**: HTTP server port.
+- **GEMINI_API_KEY**: Gemini API key for AI features.
+- **GEMINI_MODEL**: Gemini model name (default: gemini-2.5-flash).
+- **AI_TIMEOUT_SECONDS**: AI request timeout in seconds.
+- **SERVER_PORT**: Not used by current implementation; use APP_PORT.
+
+## 13. Development Workflow
+
+- Use feature branches and pull requests.
+- Follow repository conventions in CONVENTION.md.
+- Run tests before merging.
+
+## 14. Testing Guide
+
+### Unit tests
+
+```bash
+go test ./...
+```
+
+### API testing (PowerShell)
+
+Register
+
+```powershell
+Invoke-RestMethod -Method Post -Uri "http://localhost:8080/auth/register" -ContentType "application/json" -Body '{"name":"Admin","email":"admin@example.com","password":"password123"}'
+```
+
+Login
+
+```powershell
+Invoke-RestMethod -Method Post -Uri "http://localhost:8080/auth/login" -ContentType "application/json" -Body '{"email":"admin@example.com","password":"password123"}'
+```
+
+AI examples
+
+```powershell
+Invoke-RestMethod -Method Get -Uri "http://localhost:8080/canteens/$env:CANTEEN_ID/ai/recommendation-explain?days=30" -Headers @{Authorization="Bearer $env:TOKEN"}
+```
+
+## 15. Error Handling Strategy
+
+Standard error response:
+
+```json
+{ "message": "validation_error", "details": { "field": "invalid" } }
+```
+
+HTTP mapping:
+
+- 400 validation_error
+- 401 unauthorized
+- 403 forbidden
+- 404 not_found
+- 409 conflict
+- 500 internal_error
+- 502 ai_invalid_response
+- 503 ai_not_configured
+
+## 16. Security Considerations
+
+- JWT authentication for protected routes.
+- RBAC enforced at handler layer.
+- Ownership checks for OWNER endpoints.
+- Secrets are never hardcoded in source.
+- AI endpoints are read-only and do not expose PII.
+
+## 17. Performance and Scalability Notes
+
+- Indexed queries for frequent access patterns.
+- Transactional stock updates for consistency.
+- AI requests have timeouts and retries; keep them outside critical paths.
+- No in-process cache is enabled by default.
+
+## 18. Future Improvements
+
+- Integrate real payment gateways.
+- Add realtime order tracking.
+- Introduce advanced AI forecasting.
+- Provide mobile client support.
+
+## 19. Contributing Guidelines Reference
+
+See CONTRIBUTING.md.
+
+## 20. Author Information
+
+- Full Name: Aryan Zaky Prayogo
+- Student ID (NIM): 255150207111059
+- University: Universitas Brawijaya
+- Major: Informatics
+
+## Confirmation
+
+Documentation matches current implementation.
 
