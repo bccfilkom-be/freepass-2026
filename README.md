@@ -111,7 +111,51 @@ THEN  => The system will delete the account from the system
 
 ## **👪** Entities and Actors
 
-We want to see your perspective about these problems. You can define various types of entities or actors. One thing for sure, there is no true or false statement to define the entities. As long as the results are understandable, then go for it! 🚀
+Actor: user
+id
+name
+email
+hashed_password
+phone
+role
+
+Entity: canteen
+id
+name
+phone
+user_id
+
+Entity: menu
+id
+name
+price
+stock
+canteen_id
+
+Entity: orders
+id
+quantity
+amount
+progress_status
+payment_status
+closed
+date
+menu_id
+user_id
+
+Entity: feedback
+id
+content
+order_id
+user_id
+canteen_id
+
+Entity: refresh_token
+id
+hashed_token
+version
+user_id
+
 
 ## **📘** References
 
@@ -154,7 +198,55 @@ The implementation of this project MUST be in the form of a REST, gRPC, or Graph
 
 ## **🧪** API Installation
 
-> Write how to run your service in a local or development environment here. If you use Docker to serve your DBMS or your server, you will receive bonus points for your submission.
+Dependencies
+
+1. NodeJS - https://nodejs.org/en/download
+2. MySQL Database
+3. Ngrok - https://ngrok.com/download/windows
+4. Midtrans
+5. Postman - https://www.postman.com/downloads/
+
+Setup
+1. NodeJS
+a. Install .msi file
+b. Clone repository
+c. Open terminal and change directory to BE-services
+d. run "npm init -y"
+e. Finally, to start the server, run "npm run dev"
+
+2. MySQL, preferably XAMPP, alternatively any pure SQL databases that can import .sql file or just simply copy and paste it to the command line.
+a. Run MySQL server or MySQL and Apache server
+b. create a schema named bcc_canteen_dzaki. Alternatively, any name and then match the database name property located in ./BE-services/config/db.js
+b. Import .sql files located in the Database Structure folder
+
+3. Ngrok
+a. Get auth token from ngrok dashboard website
+b. Run .exe file
+c. run "ngrok config add-authtoken <auth-token>"
+d. open project terminal, change directory to BE-services, and finally run "ngrok http 4000" (ngrok http <PORT>)
+
+4. Midtrans - https://dashboard.midtrans.com/register
+a. Sign in a merchant account (viable to use dummy data incase for business detail, i.e., dev sandbox)
+b. In the left nav bar, set the environment to "Sandbox", then go to integration.
+c. Continue til Download plugin step, and choose "Build yourself"
+d. set the payment notification url setting (the very top), to ngrok forwarding url, with the endpoint /api/order/notification
+
+5. Environtment (.env) file
+a. go to BE-services folder
+b. delete the ".example" and leave it as ".env"
+c. write any string value to JWT_ACCESS_KEY and JWT_REFRESH_KEY. preferably each a Base64-encoded string.
+d. fill the merchant id, client key, and server key to what given in mid trans api configuration menu earlier.
+
+6. Postman
+a. After the install, import the Postman Collection export located in the folder "Postman Exports".
+b. Change port if it didn't match the one set in the .env file
+c. Note that any key that has the value 11, means that it was supposed to be an integer
+
+7. Admin Account
+a. After everything was setup, register an account with the register api request
+b. Change manually the row role to admin, by xampp or, alternatively, run an sql statement in the sql server "UPDATE user SET role = 'admin' WHERE id = <row id>" OR by email "UPDATE user SET role = 'admin' WHERE email = <email> "
+c. logout and login again to the account that its role has been set
+
 
 ## **📞** Contact
 
