@@ -16,6 +16,7 @@ To address this need, we introduce BCC Canteen, a digital platform designed to t
 ## **⭐** Minimum Viable Product (MVP)
 
 As the initial development phase of BCC Canteen, the system must support the following minimum features:
+
 - New users can register an account ✔️
 - Users can log in to the system ✔️
 - Users can edit their profile information ✔️
@@ -139,7 +140,7 @@ You might be overwhelmed by these requirements. Don't worry, here's a list of so
 > 3. PHP
 > 4. Java
 
-You are welcome to use any libraries or frameworks, but we appreciate it if you use the popular ones. 
+You are welcome to use any libraries or frameworks, but we appreciate it if you use the popular ones.
 
 ## **🎒** Tasks
 
@@ -154,17 +155,174 @@ The implementation of this project MUST be in the form of a REST, gRPC, or Graph
 
 ## **🧪** API Installation
 
-> Write how to run your service in a local or development environment here. If you use Docker to serve your DBMS or your server, you will receive bonus points for your submission.
+### Prerequisites
+
+Before running this service, ensure you have the following installed:
+
+- **Node.js** (v20 or higher)
+- **npm** or **yarn** package manager
+- **PostgreSQL** (v14 or higher)
+
+### Installation Steps
+
+1. **Install dependencies**
+
+   ```bash
+   npm install
+   ```
+
+2. **Set up environment variables**
+
+   Copy the `.env.example` file to `.env`:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Configure the following variables in your `.env` file:
+
+   **Required Configuration:**
+   - `APP_KEY` - Generate using: `node ace generate:key`
+   - `DB_HOST` - PostgreSQL host (default: `127.0.0.1`)
+   - `DB_PORT` - PostgreSQL port (default: `5432`)
+   - `DB_USER` - PostgreSQL username (default: `root`)
+   - `DB_PASSWORD` - PostgreSQL password (default: `root`)
+   - `DB_DATABASE` - Database name (default: `app`)
+   - `MIDTRANS_SERVER_KEY` - Your Midtrans server key (get from [Midtrans Dashboard](https://dashboard.midtrans.com/))
+   - `MIDTRANS_CLIENT_KEY` - Your Midtrans client key (get from [Midtrans Dashboard](https://dashboard.midtrans.com/))
+
+   **Optional Configuration:**
+   - `PORT` - Server port (default: `3333`)
+   - `HOST` - Server host (default: `localhost`)
+   - `MIDTRANS_ENV` - Midtrans environment (default: `sandbox`, use `production` for live)
+
+3. **Create PostgreSQL database**
+
+   ```bash
+   createdb bcc_canteen
+   ```
+
+   Or create manually via PostgreSQL client/pgAdmin.
+
+4. **Run database migrations**
+
+   ```bash
+   node ace migration:run
+   ```
+
+5. **Seed the database (optional)**
+
+   ```bash
+   node ace db:seed
+   ```
+
+   This will create sample data including:
+   - 1 admin account
+   - 1 regular user account
+   - 3 canteen owner accounts
+   - 3 canteens (Mie Ayam Solo Pak Sabar, Nasi Goreng Bang Gentong, Geprek Legend)
+   - Menus for each canteen
+   - Sample tables
+
+6. **Generate APP_KEY**
+
+   ```bash
+   node ace generate:key
+   ```
+
+   Copy the generated key to `APP_KEY` in your `.env` file.
+
+7. **Start the development server**
+
+   ```bash
+   npm run dev
+   ```
+
+   The API will be available at: `http://localhost:3333`
+
+### Default Credentials (after seeding)
+
+**Admin:**
+
+- Email: `admindemo@gmail.com`
+- Password: `admindemo123`
+
+**Regular User:**
+
+- Email: `userdemo@gmail.com`
+- Password: `userdemo123`
+
+**Canteen Owners:**
+
+- Email: `ownerdemo@gmail.com` (Pak Sabar - Mie Ayam Solo) / Password: `ownerdemo123`
+- Email: `owner.banggentong@gmail.com` (Bang Gentong - Nasi Goreng) / Password: `owner123`
+- Email: `owner.gepreklegend@gmail.com` (Geprek Legend) / Password: `owner123`
+
+### Api Documentation
+
+1. **Access the API documentation**
+
+   You can access the API documentation at:
+
+   ```
+   https://gl71p1jkcw.apidog.io/
+   ```
+
+2. **Explore the endpoints**
+
+   You can access the deployed API at:
+
+   ```
+   http://bcc-canteen.iccn.or.id/api
+   ```
+
+### Api Implementation
+
+**Frontend Application:**
+
+You can access the live frontend application at:
+
+User Role:
+```
+http://bcc-canteen.iccn.or.id
+```
+
+Canteen Owner Role:
+```
+http://bcc-canteen.iccn.or.id/owner/login
+```
+
+**Try Ordering:**
+
+To place an order, you can scan the QR code below (Meja 1):
+
+<img src="docs/TABLE_1.png" alt="Meja 1 QR Code" width="300">
+
+
+### Testing Payment Gateway
+
+For testing payment transactions in sandbox environment, you can use the Midtrans Payment Simulator:
+
+**Midtrans Payment Simulator:**
+- URL: [https://simulator.sandbox.midtrans.com/](https://simulator.sandbox.midtrans.com/)
+
+This simulator allows you to test various payment scenarios including:
+- Successful payments
+- Failed payments
+- Pending payments
+
+Simply paste the payment or QRIS URL or transaction token from the API response into the simulator to complete the payment process.
 
 ## **📞** Contact
 
 Have any questions? You can contact [Atha](https://www.instagram.com/mhqif/).
+
 ## **🎁** Submission
 
 Please follow the instructions on the [Contributing guide](CONTRIBUTING.md).
 
 ![cheers](https:
+
 > This is not the only way to join us.
 >
 > **But, this is the _one and only way_ to instantly pass.**
-
